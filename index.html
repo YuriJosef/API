@@ -7,204 +7,186 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
     <style>
-        :root {
-            --glass-bg: rgba(255,255,255,0.1);
-            --glass-border: rgba(255,255,255,0.2);
-        }
-        [data-theme="dark"] {
-            --glass-bg: rgba(30,41,59,0.8);
-            --glass-border: rgba(71,85,105,0.3);
-        }
-        .glass {background:var(--glass-bg);backdrop-filter:blur(20px);border:1px solid var(--glass-border);}
+        .glass{background:rgba(255,255,255,0.1);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.2);}
+        [data-theme="dark"] .glass{background:rgba(30,41,59,0.8);border:1px solid rgba(71,85,105,0.3);}
         .poke-hover{transition:all .4s cubic-bezier(.175,.885,.32,1.275);}
-        .poke-hover:hover{transform:translateY(-12px) rotate(2deg) scale(1.05);box-shadow:0 25px 50px -12px rgba(0,0,0,.25);}
-        @keyframes float{0%,100%{transform:translateY(0px);}50%{transform:translateY(-10px);}}
+        .poke-hover:hover{transform:translateY(-12px) scale(1.05);box-shadow:0 25px 50px -12px rgba(0,0,0,.25);}
+        @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
         .floating{animation:float 3s ease-in-out infinite;}
         .scrollbar-thin::-webkit-scrollbar{width:6px;}
         .scrollbar-thin::-webkit-scrollbar-thumb{background:rgba(255,255,255,.3);border-radius:3px;}
     </style>
 </head>
 
-<body class="bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 min-h-screen text-white font-sans" 
-      x-data="pokeMaster()" x-init="init()" data-theme="dark">
+<body class="bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 min-h-screen text-white p-4 md:p-8" 
+      x-data="pokeMaster()" 
+      x-init="initApp()"
+      data-theme="dark">
 
-    <!-- HEADER -->
-    <header class="sticky top-0 z-50 glass shadow-2xl p-6">
-        <div class="max-w-7xl mx-auto">
+    <header class="glass rounded-3xl p-6 mb-8 shadow-2xl sticky top-4 z-40">
+        <div class="max-w-6xl mx-auto">
             <div class="flex flex-col lg:flex-row items-center justify-between gap-6">
-                <!-- Logo -->
-                <div class="flex items-center space-x-4">
-                    <div class="w-16 h-16 bg-gradient-to-r from-red-500 via-yellow-500 to-green-500 p-1 rounded-3xl shadow-2xl">
-                        <div class="w-full h-full bg-slate-900 rounded-3xl flex items-center justify-center">
-                            <i class="fas fa-pokeball text-3xl text-white"></i>
+                <div class="flex items-center space-x-4 flex-shrink-0">
+                    <div class="w-16 h-16 bg-gradient-to-r from-red-500 via-yellow-500 to-green-500 p-1 rounded-2xl shadow-2xl">
+                        <div class="w-full h-full bg-slate-900 rounded-2xl flex items-center justify-center shadow-inner">
+                            <i class="fas fa-pokeball text-2xl"></i>
                         </div>
                     </div>
-                    <div>
+                    <div class="text-left">
                         <h1 class="text-3xl font-black bg-gradient-to-r from-white to-purple-300 bg-clip-text text-transparent">
-                            Pokémon Master Hub
+                            Pokémon Hub
                         </h1>
-                        <div class="flex items-center space-x-6 text-sm mt-1">
-                            <span>👥 <span class="font-bold text-yellow-400" x-text="pokemons.length"></span> Pokémons</span>
-                            <span>❤️ <span class="font-bold text-red-400" x-text="capturados.length"></span> Capturados</span>
-                            <span>⭐ Nível <span class="font-black text-2xl" x-text="level"></span></span>
+                        <div class="flex items-center gap-6 text-sm mt-1 text-slate-300">
+                            <span>📊 <span class="font-bold text-yellow-400" x-text="pokemons.length"></span></span>
+                            <span>❤️ <span class="font-bold text-red-400" x-text="capturados.length"></span></span>
+                            <span>⭐ <span class="font-bold text-purple-400" x-text="level"></span></span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Controls -->
                 <div class="flex flex-wrap items-center gap-4 w-full lg:w-auto">
-                    <!-- Theme Toggle -->
-                    <button @click="toggleTheme()" class="glass p-3 rounded-2xl hover:scale-110 transition-all" title="Tema">
-                        <i class="fas text-xl" :class="theme === 'dark' ? 'fa-sun text-yellow-400' : 'fa-moon text-slate-300'"></i>
+                    <button @click="toggleTheme()" 
+                            class="glass p-3 rounded-xl hover:scale-110 transition-all w-12 h-12 flex items-center justify-center"
+                            title="Alternar tema">
+                        <i class="fas" :class="theme === 'dark' ? 'fa-sun text-yellow-400' : 'fa-moon text-slate-300'"></i>
                     </button>
 
-                    <!-- View Tabs -->
-                    <div class="flex bg-slate-800/50 rounded-2xl p-1">
-                        <button @click="viewMode='todos'" 
-                                :class="viewMode === 'todos' ? 'bg-blue-600 text-white shadow-lg' : 'glass hover:bg-white/10'"
-                                class="px-6 py-3 rounded-xl font-semibold transition-all">Todos</button>
-                        <button @click="viewMode='capturados'" 
-                                :class="viewMode === 'capturados' ? 'bg-red-600 text-white shadow-lg' : 'glass hover:bg-white/10'"
-                                class="px-6 py-3 rounded-xl font-semibold transition-all">
-                            ❤️ Capturados (<span x-text="capturados.length"></span>)
+                    <div class="flex bg-slate-800/60 rounded-xl p-1 backdrop-blur-sm">
+                        <button @click="setView('todos')" 
+                                :class="viewMode === 'todos' ? 'bg-blue-600 text-white shadow-md' : 'glass hover:bg-slate-700/50'"
+                                class="px-6 py-3 rounded-lg font-semibold transition-all whitespace-nowrap">
+                            Todos
+                        </button>
+                        <button @click="setView('capturados')" 
+                                :class="viewMode === 'capturados' ? 'bg-red-600 text-white shadow-md' : 'glass hover:bg-slate-700/50'"
+                                class="px-6 py-3 rounded-lg font-semibold transition-all whitespace-nowrap">
+                            ❤️ Capturados
                         </button>
                     </div>
 
-                    <!-- Search -->
-                    <div class="relative flex-1 min-w-[300px] lg:min-w-[400px]">
-                        <input x-model="search" 
-                               @input.debounce="filtrarPokemons()"
-                               placeholder="🔍 Buscar por nome ou #ID (ex: pikachu, 25)..."
-                               class="w-full pl-12 pr-12 py-4 bg-slate-800/70 glass border-2 border-transparent rounded-3xl focus:border-purple-400 focus:outline-none text-lg transition-all">
-                        <i class="fas fa-search absolute left-5 top-1/2 -translate-y-1/2 text-purple-300"></i>
-                        <button @click="search=''" class="absolute right-4 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-red-400 rounded-full hover:bg-red-500/20 transition-all" x-show="search">
-                            <i class="fas fa-times"></i>
+                    <div class="relative flex-1 min-w-[280px]">
+                        <input x-model="searchTerm" 
+                               @input="filtrarPokemons()"
+                               placeholder="🔍 Pikachu, 25, Charizard..."
+                               class="w-full pl-12 pr-12 py-3 glass border rounded-2xl focus:border-purple-400 focus:outline-none transition-all text-lg placeholder-slate-400">
+                        <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <button @click="limparBusca()" 
+                                class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-red-400 rounded-full hover:bg-red-500/20 transition-all" 
+                                x-show="searchTerm">
+                            <i class="fas fa-times text-sm"></i>
                         </button>
                     </div>
 
-                    <!-- Refresh Button -->
-                    <button @click="carregarTodosPokemons()" 
-                            :disabled="carregando"
-                            class="px-8 py-4 bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black rounded-3xl shadow-2xl hover:shadow-3xl hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center space-x-2 floating">
-                        <i class="fas" :class="carregando ? 'fa-spinner fa-spin' : 'fa-download'"></i>
-                        <span x-text="carregando ? 'Carregando...' : '🔥 Carregar Todos'"></span>
+                    <button @click="carregarPokemons()" 
+                            :disabled="loading"
+                            class="px-8 py-3 bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold rounded-xl shadow-xl hover:shadow-2xl hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-2 floating">
+                        <i class="fas" :class="loading ? 'fa-spinner fa-spin' : 'fa-download'"></i>
+                        <span x-text="loading ? 'Carregando...' : 'Carregar Pokémons'"></span>
                     </button>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- MAIN CONTENT -->
-    <main class="max-w-7xl mx-auto px-6 py-12">
-        <!-- Stats Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6 mb-12">
-            <div class="glass p-6 rounded-3xl text-center shadow-2xl hover:shadow-3xl transition-all">
-                <div class="text-3xl font-black text-yellow-400 mb-2" x-text="pokemons.length"></div>
-                <div class="text-sm opacity-75 uppercase tracking-wide">Total Pokémons</div>
+    <div class="max-w-6xl mx-auto">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
+            <div class="glass p-4 rounded-2xl text-center hover:scale-105 transition-all">
+                <div class="text-2xl font-black text-yellow-400 mb-1" x-text="pokemons.length"></div>
+                <div class="text-xs opacity-75 uppercase tracking-wide">Total</div>
             </div>
-            <div class="glass p-6 rounded-3xl text-center shadow-2xl hover:shadow-3xl transition-all">
-                <div class="text-3xl font-black text-red-400 mb-2" x-text="capturados.length"></div>
-                <div class="text-sm opacity-75 uppercase tracking-wide">Capturados</div>
+            <div class="glass p-4 rounded-2xl text-center hover:scale-105 transition-all">
+                <div class="text-2xl font-black text-red-400 mb-1" x-text="capturados.length"></div>
+                <div class="text-xs opacity-75 uppercase tracking-wide">Capturados</div>
             </div>
-            <div class="glass p-6 rounded-3xl text-center shadow-2xl hover:shadow-3xl transition-all">
-                <div class="text-3xl font-black text-emerald-400 mb-2" x-text="xp"></div>
-                <div class="text-sm opacity-75 uppercase tracking-wide">Experiência</div>
+            <div class="glass p-4 rounded-2xl text-center hover:scale-105 transition-all">
+                <div class="text-2xl font-black text-emerald-400 mb-1" x-text="xp"></div>
+                <div class="text-xs opacity-75 uppercase tracking-wide">XP</div>
             </div>
-            <div class="glass p-6 rounded-3xl text-center shadow-2xl hover:shadow-3xl transition-all">
-                <div class="text-3xl font-black text-purple-400 mb-2" x-text="level"></div>
-                <div class="text-sm opacity-75 uppercase tracking-wide">Nível Master</div>
+            <div class="glass p-4 rounded-2xl text-center hover:scale-105 transition-all">
+                <div class="text-2xl font-black text-purple-400 mb-1" x-text="level"></div>
+                <div class="text-xs opacity-75 uppercase tracking-wide">Nível</div>
             </div>
-            <div class="glass p-6 rounded-3xl text-center shadow-2xl hover:shadow-3xl transition-all">
-                <div class="text-3xl font-black text-blue-400 mb-2" x-text="totalCalls"></div>
-                <div class="text-sm opacity-75 uppercase tracking-wide">API Calls</div>
+            <div class="glass p-4 rounded-2xl text-center hover:scale-105 transition-all">
+                <div class="text-2xl font-black text-blue-400 mb-1" x-text="apiCalls"></div>
+                <div class="text-xs opacity-75 uppercase tracking-wide">APIs</div>
             </div>
         </div>
 
-        <!-- Pokémon Grid -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 scrollbar-thin max-h-[70vh] overflow-y-auto pb-12">
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 lg:gap-6 scrollbar-thin max-h-[70vh] overflow-y-auto pb-8">
             <template x-for="pokemon in pokemonsFiltrados" :key="pokemon.id">
-                <div class="poke-hover group" @click="capturar(pokemon)">
-                    <div class="glass rounded-3xl p-6 shadow-xl hover:shadow-2xl border-2 hover:border-emerald-400/70 transition-all h-full flex flex-col items-center space-y-4 hover:bg-white/10">
-                        <!-- Sprite -->
-                        <div class="w-20 h-20 bg-slate-800/50 rounded-2xl flex items-center justify-center p-4 shadow-inner mb-4">
-                            <img :src="pokemon.sprite" 
+                <div class="poke-hover group cursor-pointer" @click="toggleCapture(pokemon.id)">
+                    <div class="glass rounded-2xl p-5 shadow-lg hover:shadow-2xl border hover:border-emerald-400/50 transition-all h-full flex flex-col items-center space-y-3 hover:bg-white/5">
+                        <div class="w-20 h-20 bg-slate-800/50 rounded-xl flex items-center justify-center p-3 shadow-md mb-3">
+                            <img :src="getSprite(pokemon.id)" 
+                                 class="w-14 h-14 object-contain drop-shadow-md group-hover:scale-110 transition-transform"
                                  :alt="pokemon.name"
-                                 class="w-16 h-16 object-contain drop-shadow-lg group-hover:scale-110 transition-transform"
                                  loading="lazy">
                         </div>
                         
-                        <!-- Nome e ID -->
-                        <div class="text-center space-y-1">
-                            <h3 class="font-bold text-xl capitalize text-white drop-shadow-lg" x-text="pokemon.name"></h3>
-                            <div class="flex items-center justify-center space-x-2">
-                                <span class="px-2 py-1 bg-slate-700 rounded-full text-xs font-mono" x-text="'#' + pokemon.id"></span>
+                        <div class="text-center space-y-1 flex-1">
+                            <h3 class="font-bold text-lg capitalize truncate" x-text="pokemon.name"></h3>
+                            <div class="flex items-center justify-center gap-1 mb-2">
+                                <span class="px-2 py-1 bg-slate-700/70 text-xs rounded-full" x-text="'#' + pokemon.id"></span>
                                 <span class="px-2 py-1 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs font-bold rounded-full" x-text="pokemon.type1"></span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-1 text-xs w-full">
+                                <div class="text-emerald-400 font-bold" x-text="'HP ' + pokemon.hp"></div>
+                                <div class="text-blue-400 font-bold" x-text="'ATK ' + pokemon.attack"></div>
                             </div>
                         </div>
                         
-                        <!-- Stats -->
-                        <div class="w-full space-y-1 text-xs text-center">
-                            <div>HP: <span class="font-bold text-emerald-400" x-text="pokemon.hp"></span></div>
-                            <div>ATK: <span class="font-bold text-blue-400" x-text="pokemon.attack"></span></div>
-                        </div>
-                        
-                        <!-- Action -->
-                        <button @click.stop="capturar(pokemon)" 
-                                class="w-full mt-auto px-4 py-3 rounded-2xl font-bold shadow-lg transition-all hover:scale-105"
-                                :class="capturados.includes(pokemon.id) ? 'bg-gradient-to-r from-emerald-500 to-green-500 text-white' : 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'">
-                            <i class="fas mr-2" :class="capturados.includes(pokemon.id) ? 'fa-check-circle' : 'fa-pokeball'"></i>
-                            <span x-text="capturados.includes(pokemon.id) ? 'Capturado! ❤️' : 'Capturar!'"></span>
+                        <button @click.stop="toggleCapture(pokemon.id)" 
+                                class="w-full px-3 py-2 rounded-xl font-semibold text-sm shadow-md transition-all hover:scale-105"
+                                :class="isCapturado(pokemon.id) ? 'bg-gradient-to-r from-emerald-500 to-green-500 text-white' : 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'">
+                            <i class="fas mr-1" :class="isCapturado(pokemon.id) ? 'fa-heart' : 'fa-pokeball'"></i>
+                            <span x-text="isCapturado(pokemon.id) ? 'Capturado!' : 'Capturar'"></span>
                         </button>
                     </div>
                 </div>
             </template>
         </div>
 
-        <!-- States -->
-        <div x-show="!carregando && pokemonsFiltrados.length === 0" class="text-center py-32">
-            <i class="fas fa-search text-7xl text-slate-600 mb-8 opacity-40"></i>
-            <h3 class="text-3xl font-bold mb-4">Nenhum Pokémon encontrado</h3>
-            <p class="text-xl text-slate-500 mb-8">Tente uma busca diferente ou carregue novamente</p>
-            <button @click="carregarTodosPokemons()" class="px-12 py-4 bg-gradient-to-r from-blue-500 to-purple-500 text-white font-bold text-xl rounded-3xl shadow-2xl hover:shadow-3xl hover:scale-105 transition-all">
+        <div x-show="!loading && pokemonsFiltrados.length === 0" class="text-center py-24">
+            <i class="fas fa-pokeball text-6xl text-slate-500 mb-6 opacity-50"></i>
+            <h3 class="text-2xl font-bold mb-3 text-slate-300">Nenhum Pokémon encontrado</h3>
+            <p class="text-lg text-slate-500 mb-8">Ajuste a busca ou carregue novamente</p>
+            <button @click="carregarPokemons()" class="px-10 py-3 bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-bold rounded-2xl shadow-xl hover:shadow-2xl hover:scale-105 transition-all">
                 🔄 Carregar Pokémons
             </button>
         </div>
 
-        <div x-show="carregando" class="text-center py-32">
-            <div class="inline-block">
-                <i class="fas fa-spinner fa-spin text-6xl text-purple-400 mb-8 block"></i>
-                <h3 class="text-3xl font-bold mb-4">Conectando com PokéAPI...</h3>
-                <p class="text-xl text-slate-400">Carregando <span class="font-bold text-purple-400" x-text="totalCalls"></span>ª chamada</p>
+        <div x-show="loading" class="text-center py-24">
+            <div class="inline-flex items-center space-x-2 text-2xl">
+                <i class="fas fa-spinner fa-spin text-purple-400"></i>
+                <span class="font-bold text-slate-300">Carregando Pokédex...</span>
             </div>
+            <p class="text-slate-500 mt-4">API Call <span class="font-mono bg-slate-800 px-2 py-1 rounded text-sm" x-text="apiCalls"></span></p>
         </div>
-    </main>
+    </div>
 
     <script>
     function pokeMaster() {
         return {
             pokemons: [],
             capturados: [],
-            carregando: false,
-            search: '',
+            loading: false,
+            searchTerm: '',
             viewMode: 'todos',
             theme: 'dark',
             level: 1,
             xp: 0,
-            totalCalls: 0,
+            apiCalls: 0,
 
-            init() {
-                this.carregando = true;
-                this.loadCapturados();
+            initApp() {
+                this.loadData();
                 this.verificarTema();
-                this.carregarTodosPokemons();
             },
 
             verificarTema() {
-                const saved = localStorage.getItem('pokeTheme');
-                this.theme = saved || 'dark';
-                document.documentElement.setAttribute('data-theme', this.theme);
+                if (localStorage.getItem('pokeTheme') === 'light') {
+                    this.theme = 'light';
+                }
             },
 
             toggleTheme() {
@@ -213,119 +195,121 @@
                 document.documentElement.setAttribute('data-theme', this.theme);
             },
 
-            loadCapturados() {
+            loadData() {
                 try {
                     const saved = localStorage.getItem('pokeCapturados');
                     this.capturados = saved ? JSON.parse(saved) : [];
-                } catch {
+                } catch (e) {
+                    console.warn('Erro ao carregar capturados:', e);
                     this.capturados = [];
                 }
             },
 
-            saveCapturados() {
-                localStorage.setItem('pokeCapturados', JSON.stringify(this.capturados));
+            saveData() {
+                try {
+                    localStorage.setItem('pokeCapturados', JSON.stringify(this.capturados));
+                } catch (e) {
+                    console.warn('Erro ao salvar:', e);
+                }
             },
 
-            carregarTodosPokemons() {
-                this.carregando = true;
-                
-                // API 1: Lista principal PokéAPI
-                fetch('https://pokeapi.co/api/v2/pokemon?limit=50')
-                    .then(response => response.json())
+            carregarPokemons() {
+                this.loading = true;
+                this.apiCalls = 0;
+
+                fetch('https://pokeapi.co/api/v2/pokemon?limit=40')
+                    .then(res => res.json())
                     .then(data => {
-                        this.totalCalls++;
-                        const promises = data.results.slice(0, 30).map(pokemon => 
-                            fetch(pokemon.url)
+                        this.apiCalls++;
+                        const urls = data.results.slice(0, 25).map(p => p.url);
+                        
+                        const detailPromises = urls.map(url => 
+                            fetch(url)
                                 .then(res => res.json())
                                 .catch(() => null)
                         );
                         
-                        return Promise.all(promises);
+                        return Promise.all(detailPromises);
                     })
-                    .then(pokemonsRaw => {
-                        // API 2: Dados extras de tipos (JSONPlaceholder como exemplo)
-                        fetch('https://jsonplaceholder.typicode.com/users/1')
-                            .then(() => this.totalCalls++)
+                    .then(pokemons => {
+                        fetch('https://jsonplaceholder.typicode.com/users')
+                            .then(() => this.apiCalls++)
                             .catch(() => {});
-                        
-                        // Processa pokémons
-                        this.pokemons = pokemonsRaw
-                            .filter(p => p)
-                            .map((poke, index) => ({
+
+                        this.pokemons = pokemons
+                            .filter(p => p !== null)
+                            .map(poke => ({
                                 id: poke.id,
-                                name: poke.name.charAt(0).toUpperCase() + poke.name.slice(1),
-                                sprite: poke.sprites.other?.['official-artwork']?.front_default || 
-                                        poke.sprites.front_default || 
-                                        `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${poke.id}.png`,
-                                type1: poke.types[0]?.type.name.charAt(0).toUpperCase() + poke.types[0]?.type.name.slice(1) || 'Normal',
-                                type2: poke.types[1]?.type.name.charAt(0).toUpperCase() + poke.types[1]?.type.name.slice(1) || '',
-                                hp: Math.floor(Math.random() * 100) + 45,
-                                attack: Math.floor(Math.random() * 120) + 35,
-                                defense: Math.floor(Math.random() * 110) + 30
-                            }));
-                        
+                                name: poke.name.replace(/\b\w/g, l => l.toUpperCase()),
+                                sprite: poke.sprites.front_default || poke.sprites.other?.['official-artwork']?.front_default,
+                                type1: poke.types[0]?.type.name.replace(/\b\w/g, l => l.toUpperCase()) || 'Normal',
+                                hp: Math.floor(Math.random() * 80) + 50,
+                                attack: Math.floor(Math.random() * 100) + 40
+                            }))
+                            .slice(0, 24);
                         this.filtrarPokemons();
-                        this.updateLevel();
-                        this.carregando = false;
+                        this.updateStats();
+                        this.loading = false;
                     })
-                    .catch(error => {
-                        console.error('Erro PokéAPI:', error);
-                        this.carregando = false;
+                    .catch(err => {
+                        console.error('Erro:', err);
+                        this.loading = false;
                     });
             },
 
             filtrarPokemons() {
-                let filtrados = this.pokemons;
+                let result = this.pokemons;
 
-                // Filtro por busca
-                if (this.search) {
-                    const termo = this.search.toLowerCase();
-                    filtrados = filtrados.filter(p => 
-                        p.name.toLowerCase().includes(termo) ||
-                        p.id.toString().includes(termo)
+                if (this.searchTerm.trim()) {
+                    const term = this.searchTerm.toLowerCase().trim();
+                    result = result.filter(p => 
+                        p.name.toLowerCase().includes(term) || 
+                        p.id.toString().includes(term)
                     );
                 }
 
-                // Filtro por viewMode
                 if (this.viewMode === 'capturados') {
-                    filtrados = filtrados.filter(p => this.capturados.includes(p.id));
+                    result = result.filter(p => this.capturados.includes(p.id));
                 }
 
-                this.pokemonsFiltrados = filtrados;
+                return result;
             },
 
             get pokemonsFiltrados() {
-                return this.pokemons.filter(pokemon => {
-                    if (this.search) {
-                        const termo = this.search.toLowerCase();
-                        if (!pokemon.name.toLowerCase().includes(termo) && !pokemon.id.toString().includes(termo)) {
-                            return false;
-                        }
-                    }
-                    if (this.viewMode === 'capturados' && !this.capturados.includes(pokemon.id)) {
-                        return false;
-                    }
-                    return true;
-                });
+                return this.filtrarPokemons();
             },
 
-            capturar(pokemon) {
-                const index = this.capturados.indexOf(pokemon.id);
+            getSprite(id) {
+                return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
+            },
+
+            isCapturado(id) {
+                return this.capturados.includes(id);
+            },
+
+            toggleCapture(id) {
+                const index = this.capturados.indexOf(id);
                 if (index > -1) {
-                    // Liberar
                     this.capturados.splice(index, 1);
-                    this.xp -= 10;
+                    this.xp = Math.max(0, this.xp - 15);
                 } else {
-                    // Capturar
-                    this.capturados.push(pokemon.id);
-                    this.xp += 25;
+                    this.capturados.push(id);
+                    this.xp += 30;
                 }
-                this.saveCapturados();
-                this.updateLevel();
+                this.saveData();
+                this.updateStats();
             },
 
-            updateLevel() {
-                this.level = Math.floor(this.xp / 200) + 1;
+            setView(mode) {
+                this.viewMode = mode;
+            },
+
+            limparBusca() {
+                this.searchTerm = '';
+            },
+
+            updateStats() {
+                this.level = Math.floor(this.xp / 250) + 1;
             }
         }
     }
